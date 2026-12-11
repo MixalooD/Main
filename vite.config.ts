@@ -39,7 +39,7 @@ export default defineConfig(() => {
           '.nojekyll',
         ],
         manifest: {
-          id: './',
+          id: '/Main/',
           name: 'MixalooD Hub — Репозитории и приложения',
           short_name: 'MixalooD',
           description:
@@ -73,6 +73,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          cacheId: 'mixalood-hub',
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2}'],
           cleanupOutdatedCaches: true,
         },
@@ -80,6 +81,26 @@ export default defineConfig(() => {
           enabled: false,
         },
       }),
+      {
+        name: 'normalize-manifest-link',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const htmlPath = path.resolve(__dirname, 'dist/index.html');
+          if (!fs.existsSync(htmlPath)) {
+            return;
+          }
+          const html = fs.readFileSync(htmlPath, 'utf8');
+          const stripped = html.replace(/<link\s+rel="manifest"[^>]*>\s*/gi, '');
+          const normalized = stripped.replace(
+            '</head>',
+            '    <link rel="manifest" href="./manifest.webmanifest" />\n  </head>',
+          );
+          fs.writeFileSync(htmlPath, normalized, 'utf8');
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs still resolve
       // in production builds if referenced directly. Do not remove.
       {

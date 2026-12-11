@@ -111,14 +111,14 @@ export function HeroSection({
               </div>
             </form>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <a
                 href={GITHUB_PROFILE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#2B1F14] px-4 py-2 text-sm font-medium text-[#FAF4E8] transition-colors hover:bg-[#3F2E1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:bg-[#F2E7D2] dark:text-[#1D1712] dark:hover:bg-[#FAF4E8]"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2B1F14] px-3 py-2 text-[13px] font-medium text-[#FAF4E8] transition-colors hover:bg-[#3F2E1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:bg-[#F2E7D2] dark:text-[#1D1712] dark:hover:bg-[#FAF4E8]"
               >
-                <span>Профиль MixalooD на GitHub</span>
+                <span>GitHub MixalooD</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
 

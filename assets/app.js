@@ -11547,6 +11547,21 @@ var Check = createLucideIcon("check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var CircleCheck = createLucideIcon("circle-check", [["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}], ["path", {
+	d: "m9 12 2 2 4-4",
+	key: "dzmm74"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Copy = createLucideIcon("copy", [["rect", {
 	width: "14",
 	height: "14",
@@ -12984,6 +12999,17 @@ function usePWAInstall() {
 	const [deferredPrompt, setDeferredPrompt] = (0, import_react.useState)(null);
 	const [isInstalled, setIsInstalled] = (0, import_react.useState)(false);
 	const [isIOS, setIsIOS] = (0, import_react.useState)(false);
+	const [waitingWorker, setWaitingWorker] = (0, import_react.useState)(null);
+	const [isCheckingUpdate, setIsCheckingUpdate] = (0, import_react.useState)(false);
+	const [pwaStatus, setPwaStatus] = (0, import_react.useState)(null);
+	const registrationRef = (0, import_react.useRef)(null);
+	const dismissedWorkerRef = (0, import_react.useRef)(null);
+	const shouldReloadRef = (0, import_react.useRef)(false);
+	const offerUpdate = (0, import_react.useCallback)((worker) => {
+		if (!worker || !navigator.serviceWorker.controller || dismissedWorkerRef.current === worker) return;
+		setWaitingWorker(worker);
+		setPwaStatus("Вышло обновление MixalooD Hub. Оно уже загружено — можно установить сейчас.");
+	}, []);
 	(0, import_react.useEffect)(() => {
 		const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 		setIsInstalled(isStandalone);
@@ -12996,167 +13022,324 @@ function usePWAInstall() {
 		const handleAppInstalled = () => {
 			setIsInstalled(true);
 			setDeferredPrompt(null);
+			setPwaStatus("MixalooD Hub установлен на устройство.");
 		};
 		window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
 		window.addEventListener("appinstalled", handleAppInstalled);
+		let active = true;
+		const canUseSW = "serviceWorker" in navigator && window.isSecureContext && (window.location.protocol === "https:" || window.location.hostname === "localhost");
+		const handleControllerChange = () => {
+			if (shouldReloadRef.current) {
+				shouldReloadRef.current = false;
+				window.location.reload();
+			}
+		};
+		const handleVisibilityChange = () => {
+			if (document.visibilityState === "visible" && registrationRef.current && navigator.onLine) registrationRef.current.update().catch(() => {});
+		};
+		const handleOnline = () => {
+			if (registrationRef.current) registrationRef.current.update().catch(() => {});
+		};
+		if (canUseSW) {
+			navigator.serviceWorker.addEventListener("controllerchange", handleControllerChange);
+			document.addEventListener("visibilitychange", handleVisibilityChange);
+			window.addEventListener("online", handleOnline);
+			const attachRegistration = (reg) => {
+				if (!active) return;
+				registrationRef.current = reg;
+				if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+				reg.addEventListener("updatefound", () => {
+					const worker = reg.installing;
+					if (!worker) return;
+					worker.addEventListener("statechange", () => {
+						if (worker.state === "installed" && navigator.serviceWorker.controller) offerUpdate(worker);
+					});
+				});
+			};
+			navigator.serviceWorker.register("./sw.js", {
+				scope: "./",
+				updateViaCache: "none"
+			}).then((reg) => {
+				attachRegistration(reg);
+			}).catch(() => {});
+		}
 		return () => {
+			active = false;
 			window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
 			window.removeEventListener("appinstalled", handleAppInstalled);
+			if (canUseSW) {
+				navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
+				document.removeEventListener("visibilitychange", handleVisibilityChange);
+				window.removeEventListener("online", handleOnline);
+			}
 		};
-	}, []);
-	const install = async () => {
+	}, [offerUpdate]);
+	const install = (0, import_react.useCallback)(async () => {
 		if (!deferredPrompt) return false;
 		await deferredPrompt.prompt();
 		const { outcome } = await deferredPrompt.userChoice;
 		if (outcome === "accepted") {
 			setIsInstalled(true);
 			setDeferredPrompt(null);
+			setPwaStatus("MixalooD Hub установлен на устройство.");
 			return true;
 		}
 		return false;
-	};
+	}, [deferredPrompt]);
+	const checkForUpdates = (0, import_react.useCallback)(async () => {
+		if (isCheckingUpdate) return;
+		if (!navigator.onLine) {
+			setPwaStatus("Вы не в сети. Приложение работает из локального кэша.");
+			return;
+		}
+		setIsCheckingUpdate(true);
+		setPwaStatus("Проверяем обновления…");
+		try {
+			let reg = registrationRef.current;
+			if (!reg && "serviceWorker" in navigator && window.isSecureContext) {
+				reg = await navigator.serviceWorker.getRegistration("./") ?? null;
+				if (reg) registrationRef.current = reg;
+			}
+			if (reg) {
+				dismissedWorkerRef.current = null;
+				await reg.update();
+				const installing = reg.installing;
+				if (installing) await new Promise((resolve) => {
+					const onStateChange = () => {
+						if (installing.state === "installed" || installing.state === "redundant") {
+							installing.removeEventListener("statechange", onStateChange);
+							resolve();
+						}
+					};
+					installing.addEventListener("statechange", onStateChange);
+					setTimeout(() => {
+						installing.removeEventListener("statechange", onStateChange);
+						resolve();
+					}, 3500);
+				});
+				if (reg.waiting && navigator.serviceWorker.controller) {
+					setWaitingWorker(reg.waiting);
+					setPwaStatus("Вышло обновление MixalooD Hub. Нажмите «Обновить сейчас».");
+				} else {
+					setWaitingWorker(null);
+					setPwaStatus("Установлена актуальная версия.");
+				}
+			} else if ((await fetch("./manifest.webmanifest", { cache: "no-store" })).ok) setPwaStatus("Установлена актуальная версия.");
+			else setPwaStatus("Проверка обновлений доступна на опубликованной странице GitHub Pages.");
+		} catch {
+			setPwaStatus("Не удалось связаться с сервером. Приложение доступно офлайн.");
+		} finally {
+			setIsCheckingUpdate(false);
+		}
+	}, [isCheckingUpdate]);
+	const applyUpdate = (0, import_react.useCallback)(() => {
+		if (!waitingWorker) return;
+		shouldReloadRef.current = true;
+		setPwaStatus("Устанавливаем обновление…");
+		waitingWorker.postMessage({ type: "SKIP_WAITING" });
+	}, [waitingWorker]);
+	const dismissUpdate = (0, import_react.useCallback)(() => {
+		if (waitingWorker) dismissedWorkerRef.current = waitingWorker;
+		setWaitingWorker(null);
+		setPwaStatus("Обновление готово — установится при следующем запуске.");
+	}, [waitingWorker]);
+	const clearStatus = (0, import_react.useCallback)(() => {
+		setPwaStatus(null);
+	}, []);
 	return {
 		isInstallable: Boolean(deferredPrompt),
 		isInstalled,
 		isIOS,
-		install
+		install,
+		isCheckingUpdate,
+		updateAvailable: Boolean(waitingWorker),
+		pwaStatus,
+		checkForUpdates,
+		applyUpdate,
+		dismissUpdate,
+		clearStatus
 	};
 }
 // src/components/PWAInstallButton.tsx
 function PWAInstallButton() {
-	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+	const { isInstallable, isInstalled, isIOS, install, isCheckingUpdate, updateAvailable, pwaStatus, checkForUpdates, applyUpdate, dismissUpdate, clearStatus } = usePWAInstall();
 	const [showGuide, setShowGuide] = (0, import_react.useState)(false);
-	if (isInstalled) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-		className: "inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-sm font-medium text-[#2E5E3E] dark:text-[#8FD3A4]",
-		children: "Установлено как приложение"
-	});
-	if (isInstallable) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-		type: "button",
-		onClick: install,
-		className: "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#A68B64] bg-[#FAF4E8] px-4 py-2 text-sm font-medium text-[#2B1F14] transition-colors hover:border-[#8C2D19] hover:bg-[#EFE5CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:border-[#5C4A36] dark:bg-[#221B15] dark:text-[#F2E7D2] dark:hover:border-[#D4A759] dark:hover:bg-[#2C231B]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
-			className: "h-4 w-4 text-[#8C2D19] dark:text-[#D4A759]",
-			"aria-hidden": "true"
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Установить в Chrome" })]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-		type: "button",
-		onClick: () => setShowGuide(true),
-		className: "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#A68B64] bg-[#FAF4E8] px-4 py-2 text-sm font-medium text-[#2B1F14] transition-colors hover:border-[#8C2D19] hover:bg-[#EFE5CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:border-[#5C4A36] dark:bg-[#221B15] dark:text-[#F2E7D2] dark:hover:border-[#D4A759] dark:hover:bg-[#2C231B]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
-			className: "h-4 w-4 text-[#8C2D19] dark:text-[#D4A759]",
-			"aria-hidden": "true"
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isIOS ? "Установить на iOS" : "Установить в Chrome" })]
-	}), showGuide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		role: "dialog",
-		"aria-modal": "true",
-		"aria-labelledby": "pwa-install-guide-title",
-		className: "fixed inset-0 z-50 flex items-center justify-center bg-[#1A130D]/70 p-4 backdrop-blur-xs",
-		onClick: () => setShowGuide(false),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "heraldic-frame w-full max-w-lg rounded-xl border border-[#A68B64] bg-[#FAF4E8] p-6 dark:border-[#5C4A36] dark:bg-[#221B15]",
-			onClick: (event) => event.stopPropagation(),
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start justify-between gap-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						id: "pwa-install-guide-title",
-						className: "font-display text-2xl font-bold text-[#2B1F14] dark:text-[#F2E7D2]",
-						children: isIOS ? "Установка на iPhone / iPad" : "Установка в Chrome и GitHub Pages"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						"aria-label": "Закрыть инструкцию установки",
-						onClick: () => setShowGuide(false),
-						className: "inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#614B36] transition-colors hover:bg-[#E6D8B8] hover:text-[#2B1F14] dark:text-[#BFA98A] dark:hover:bg-[#33291F] dark:hover:text-[#F2E7D2]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-							className: "h-4 w-4",
-							"aria-hidden": "true"
-						})
-					})]
-				}),
-				isIOS ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
-					className: "mt-4 space-y-2.5 text-sm leading-relaxed text-[#4C3928] dark:text-[#D9C7AE]",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "1. Нажмите кнопку «Поделиться» на нижней панели Safari." }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "2. Выберите пункт «На экран «Домой»»." }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "3. Подтвердите добавление — MixalooD Hub откроется как отдельное приложение." })
-					]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
-					className: "mt-4 space-y-3 text-sm leading-relaxed text-[#4C3928] dark:text-[#D9C7AE]",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "text-[#2B1F14] dark:text-[#F2E7D2]",
-								children: "1. Включите сборку GitHub Pages:"
-							}),
-							" ",
-							"в настройках репозитория откройте",
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-								className: "rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]",
-								children: "Settings → Pages → Source: GitHub Actions"
-							}),
-							". После пуша workflow автоматически соберёт",
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-								className: "rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]",
-								children: "dist/"
-							}),
-							" ",
-							"с относительным манифестом и Service Worker."
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "text-[#2B1F14] dark:text-[#F2E7D2]",
-								children: "2. Установите как приложение Chrome (PWA):"
-							}),
-							" ",
-							"откройте опубликованную страницу на GitHub Pages в отдельной вкладке Chrome (не во встроенном окне предпросмотра) и нажмите эту кнопку снова — либо выберите значок установки в адресной строке Chrome."
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "text-[#2B1F14] dark:text-[#F2E7D2]",
-								children: "3. Или установите как расширение для Новой вкладки:"
-							}),
-							" ",
-							"скачайте",
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-								className: "rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]",
-								children: "manifest.json"
-							}),
-							" ",
-							"ниже, положите его в ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-								className: "font-mono text-xs",
-								children: "dist/"
-							}),
-							" и загрузите папку через ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-								className: "font-mono text-xs",
-								children: "chrome://extensions"
-							}),
-							"."
-						] })
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-6 flex justify-end gap-3 border-t border-[#D9C79F] pt-4 dark:border-[#3D3124]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-						href: "#chrome-github",
-						onClick: () => setShowGuide(false),
-						className: "inline-flex min-h-10 items-center rounded-lg border border-[#A68B64] px-4 py-2 text-sm font-medium text-[#2B1F14] transition-colors hover:bg-[#EFE5CC] dark:border-[#5C4A36] dark:text-[#F2E7D2] dark:hover:bg-[#2C231B]",
-						children: "Открыть GitHub и Chrome"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => setShowGuide(false),
-						className: "inline-flex min-h-10 cursor-pointer items-center rounded-lg bg-[#8C2D19] px-4 py-2 text-sm font-medium text-[#FAF4E8] transition-colors hover:bg-[#722212] dark:bg-[#C44D36] dark:hover:bg-[#D45B43]",
-						children: "Понятно"
-					})]
-				})
-			]
+	const handleInstallClick = async () => {
+		if (isInstallable) {
+			await install();
+			return;
+		}
+		setShowGuide(true);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		isInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: "inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#A5B89E] bg-[#EEF4EB] px-3 py-2 text-[13px] font-medium text-[#2E5E3E] dark:border-[#395541] dark:bg-[#1C2A20] dark:text-[#8FD3A4]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
+				className: "h-4 w-4",
+				"aria-hidden": "true"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Установлено" })]
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			type: "button",
+			onClick: handleInstallClick,
+			className: "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#A68B64] bg-[#FAF4E8] px-3 py-2 text-[13px] font-medium text-[#2B1F14] transition-colors hover:border-[#8C2D19] hover:bg-[#EFE5CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:border-[#5C4A36] dark:bg-[#221B15] dark:text-[#F2E7D2] dark:hover:border-[#D4A759] dark:hover:bg-[#2C231B]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
+				className: "h-4 w-4 text-[#8C2D19] dark:text-[#D4A759]",
+				"aria-hidden": "true"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isIOS ? "Установить на iOS" : "Установить приложение" })]
+		}),
+		updateAvailable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			type: "button",
+			onClick: applyUpdate,
+			className: "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#8C2D19] px-3 py-2 text-[13px] font-medium text-[#FAF4E8] transition-colors hover:bg-[#722212] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:bg-[#C44D36] dark:hover:bg-[#D45B43]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
+				className: "h-4 w-4",
+				"aria-hidden": "true"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Обновить сейчас" })]
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			type: "button",
+			onClick: checkForUpdates,
+			disabled: isCheckingUpdate,
+			className: "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#A68B64] bg-[#FAF4E8] px-3 py-2 text-[13px] font-medium text-[#2B1F14] transition-colors hover:border-[#8C2D19] hover:bg-[#EFE5CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] disabled:cursor-wait disabled:opacity-70 dark:border-[#5C4A36] dark:bg-[#221B15] dark:text-[#F2E7D2] dark:hover:border-[#D4A759] dark:hover:bg-[#2C231B]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
+				className: `h-4 w-4 text-[#8B672B] dark:text-[#D4A759] ${isCheckingUpdate ? "animate-spin" : ""}`,
+				"aria-hidden": "true"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isCheckingUpdate ? "Проверяем…" : "Проверить обновления" })]
+		}),
+		pwaStatus && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			role: "status",
+			"aria-live": "polite",
+			className: "flex basis-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBB896] bg-[#EFE5CC]/80 px-3.5 py-2 text-xs text-[#3F2E1E] dark:border-[#4D3E2E] dark:bg-[#221B15] dark:text-[#E5D5BC]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pwaStatus }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center gap-2",
+				children: [updateAvailable && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: applyUpdate,
+					className: "cursor-pointer rounded-md bg-[#8C2D19] px-2.5 py-1 text-xs font-medium text-[#FAF4E8] transition-colors hover:bg-[#722212] dark:bg-[#C44D36] dark:hover:bg-[#D45B43]",
+					children: "Обновить"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: dismissUpdate,
+					className: "cursor-pointer rounded-md border border-[#A68B64] px-2.5 py-1 text-xs font-medium text-[#2B1F14] transition-colors hover:bg-[#E6D8B8] dark:border-[#5C4A36] dark:text-[#F2E7D2] dark:hover:bg-[#2C231B]",
+					children: "Позже"
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					"aria-label": "Скрыть уведомление приложения",
+					onClick: clearStatus,
+					className: "inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#614B36] transition-colors hover:bg-[#E6D8B8] hover:text-[#2B1F14] dark:text-[#BFA98A] dark:hover:bg-[#33291F] dark:hover:text-[#F2E7D2]",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+						className: "h-3.5 w-3.5",
+						"aria-hidden": "true"
+					})
+				})]
+			})]
+		}),
+		showGuide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-labelledby": "pwa-install-guide-title",
+			className: "fixed inset-0 z-50 flex items-center justify-center bg-[#1A130D]/70 p-4 backdrop-blur-xs",
+			onClick: () => setShowGuide(false),
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "heraldic-frame w-full max-w-lg rounded-xl border border-[#A68B64] bg-[#FAF4E8] p-6 dark:border-[#5C4A36] dark:bg-[#221B15]",
+				onClick: (event) => event.stopPropagation(),
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							id: "pwa-install-guide-title",
+							className: "font-display text-2xl font-bold text-[#2B1F14] dark:text-[#F2E7D2]",
+							children: isIOS ? "Установка на iPhone / iPad" : "Установка в Chrome и обновление"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							"aria-label": "Закрыть инструкцию установки",
+							onClick: () => setShowGuide(false),
+							className: "inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#614B36] transition-colors hover:bg-[#E6D8B8] hover:text-[#2B1F14] dark:text-[#BFA98A] dark:hover:bg-[#33291F] dark:hover:text-[#F2E7D2]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+								className: "h-4 w-4",
+								"aria-hidden": "true"
+							})
+						})]
+					}),
+					isIOS ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
+						className: "mt-4 space-y-2.5 text-sm leading-relaxed text-[#4C3928] dark:text-[#D9C7AE]",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "1. Нажмите кнопку «Поделиться» на нижней панели Safari." }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "2. Выберите пункт «На экран «Домой»»." }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "3. Подтвердите добавление — MixalooD Hub откроется как отдельное приложение." })
+						]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
+						className: "mt-4 space-y-3 text-sm leading-relaxed text-[#4C3928] dark:text-[#D9C7AE]",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-[#2B1F14] dark:text-[#F2E7D2]",
+									children: "1. Установите как отдельное приложение Chrome (PWA):"
+								}),
+								" ",
+								"откройте",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+									className: "rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]",
+									children: "mixalood.github.io/Main/"
+								}),
+								" ",
+								"в отдельной вкладке Chrome и нажмите «Установить приложение» или значок установки в адресной строке. У приложения отдельный идентификатор",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+									className: "rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]",
+									children: "/Main/"
+								}),
+								", поэтому оно не конфликтует с другими вашими приложениями."
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-[#2B1F14] dark:text-[#F2E7D2]",
+									children: "2. Проверка обновлений:"
+								}),
+								" ",
+								"после публикации новой версии в репозитории нажмите кнопку «Проверить обновления» — загруженная версия применится без переустановки."
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-[#2B1F14] dark:text-[#F2E7D2]",
+									children: "3. Или установите как расширение Chrome:"
+								}),
+								" ",
+								"скачайте",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+									className: "rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]",
+									children: "manifest.json"
+								}),
+								" ",
+								"в разделе ниже и загрузите папку через",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+									className: "font-mono text-xs",
+									children: "chrome://extensions"
+								}),
+								"."
+							] })
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-6 flex justify-end gap-3 border-t border-[#D9C79F] pt-4 dark:border-[#3D3124]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							href: "#chrome-github",
+							onClick: () => setShowGuide(false),
+							className: "inline-flex min-h-10 items-center rounded-lg border border-[#A68B64] px-4 py-2 text-sm font-medium text-[#2B1F14] transition-colors hover:bg-[#EFE5CC] dark:border-[#5C4A36] dark:text-[#F2E7D2] dark:hover:bg-[#2C231B]",
+							children: "Открыть GitHub и Chrome"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setShowGuide(false),
+							className: "inline-flex min-h-10 cursor-pointer items-center rounded-lg bg-[#8C2D19] px-4 py-2 text-sm font-medium text-[#FAF4E8] transition-colors hover:bg-[#722212] dark:bg-[#C44D36] dark:hover:bg-[#D45B43]",
+							children: "Понятно"
+						})]
+					})
+				]
+			})
 		})
-	})] });
+	] });
 }
 // src/components/HeroSection.tsx
 function HeroSection({ searchQuery, onSearchChange, onQuickOpenFirstMatch, stats, lastSyncedLabel }) {
@@ -13256,13 +13439,13 @@ function HeroSection({ searchQuery, onSearchChange, onQuickOpenFirstMatch, stats
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center gap-3",
+						className: "flex flex-wrap items-center gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 							href: GITHUB_PROFILE_URL,
 							target: "_blank",
 							rel: "noopener noreferrer",
-							className: "inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#2B1F14] px-4 py-2 text-sm font-medium text-[#FAF4E8] transition-colors hover:bg-[#3F2E1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:bg-[#F2E7D2] dark:text-[#1D1712] dark:hover:bg-[#FAF4E8]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Профиль MixalooD на GitHub" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, {
+							className: "inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2B1F14] px-3 py-2 text-[13px] font-medium text-[#FAF4E8] transition-colors hover:bg-[#3F2E1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:bg-[#F2E7D2] dark:text-[#1D1712] dark:hover:bg-[#FAF4E8]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "GitHub MixalooD" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, {
 								className: "h-4 w-4",
 								"aria-hidden": "true"
 							})]
@@ -14654,9 +14837,5 @@ function App() {
 }
 // src/main.tsx
 window.__MIXALOOD_APP_BOOTED__ = true;
-if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-	if (window.location.protocol === "https:" || window.location.hostname === "localhost") window.addEventListener("load", () => {
-		navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
-	});
-}
+if (typeof window !== "undefined" && "serviceWorker" in navigator && false);
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));

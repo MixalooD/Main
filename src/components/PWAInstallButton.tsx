@@ -1,42 +1,112 @@
-import {Download, X} from 'lucide-react';
+import {CheckCircle2, Download, RefreshCw, X} from 'lucide-react';
 import {useState} from 'react';
 import {usePWAInstall} from '../hooks/usePWAInstall';
 
 export function PWAInstallButton() {
-  const {isInstallable, isInstalled, isIOS, install} = usePWAInstall();
+  const {
+    isInstallable,
+    isInstalled,
+    isIOS,
+    install,
+    isCheckingUpdate,
+    updateAvailable,
+    pwaStatus,
+    checkForUpdates,
+    applyUpdate,
+    dismissUpdate,
+    clearStatus,
+  } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
-  if (isInstalled) {
-    return (
-      <span className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-sm font-medium text-[#2E5E3E] dark:text-[#8FD3A4]">
-        Установлено как приложение
-      </span>
-    );
-  }
-
-  if (isInstallable) {
-    return (
-      <button
-        type="button"
-        onClick={install}
-        className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#A68B64] bg-[#FAF4E8] px-4 py-2 text-sm font-medium text-[#2B1F14] transition-colors hover:border-[#8C2D19] hover:bg-[#EFE5CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:border-[#5C4A36] dark:bg-[#221B15] dark:text-[#F2E7D2] dark:hover:border-[#D4A759] dark:hover:bg-[#2C231B]"
-      >
-        <Download className="h-4 w-4 text-[#8C2D19] dark:text-[#D4A759]" aria-hidden="true" />
-        <span>Установить в Chrome</span>
-      </button>
-    );
-  }
+  const handleInstallClick = async () => {
+    if (isInstallable) {
+      await install();
+      return;
+    }
+    setShowGuide(true);
+  };
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setShowGuide(true)}
-        className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#A68B64] bg-[#FAF4E8] px-4 py-2 text-sm font-medium text-[#2B1F14] transition-colors hover:border-[#8C2D19] hover:bg-[#EFE5CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:border-[#5C4A36] dark:bg-[#221B15] dark:text-[#F2E7D2] dark:hover:border-[#D4A759] dark:hover:bg-[#2C231B]"
-      >
-        <Download className="h-4 w-4 text-[#8C2D19] dark:text-[#D4A759]" aria-hidden="true" />
-        <span>{isIOS ? 'Установить на iOS' : 'Установить в Chrome'}</span>
-      </button>
+      {isInstalled ? (
+        <span className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#A5B89E] bg-[#EEF4EB] px-3 py-2 text-[13px] font-medium text-[#2E5E3E] dark:border-[#395541] dark:bg-[#1C2A20] dark:text-[#8FD3A4]">
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          <span>Установлено</span>
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={handleInstallClick}
+          className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#A68B64] bg-[#FAF4E8] px-3 py-2 text-[13px] font-medium text-[#2B1F14] transition-colors hover:border-[#8C2D19] hover:bg-[#EFE5CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:border-[#5C4A36] dark:bg-[#221B15] dark:text-[#F2E7D2] dark:hover:border-[#D4A759] dark:hover:bg-[#2C231B]"
+        >
+          <Download className="h-4 w-4 text-[#8C2D19] dark:text-[#D4A759]" aria-hidden="true" />
+          <span>{isIOS ? 'Установить на iOS' : 'Установить приложение'}</span>
+        </button>
+      )}
+
+      {updateAvailable ? (
+        <button
+          type="button"
+          onClick={applyUpdate}
+          className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#8C2D19] px-3 py-2 text-[13px] font-medium text-[#FAF4E8] transition-colors hover:bg-[#722212] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] dark:bg-[#C44D36] dark:hover:bg-[#D45B43]"
+        >
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          <span>Обновить сейчас</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={checkForUpdates}
+          disabled={isCheckingUpdate}
+          className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#A68B64] bg-[#FAF4E8] px-3 py-2 text-[13px] font-medium text-[#2B1F14] transition-colors hover:border-[#8C2D19] hover:bg-[#EFE5CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C2D19] disabled:cursor-wait disabled:opacity-70 dark:border-[#5C4A36] dark:bg-[#221B15] dark:text-[#F2E7D2] dark:hover:border-[#D4A759] dark:hover:bg-[#2C231B]"
+        >
+          <RefreshCw
+            className={`h-4 w-4 text-[#8B672B] dark:text-[#D4A759] ${
+              isCheckingUpdate ? 'animate-spin' : ''
+            }`}
+            aria-hidden="true"
+          />
+          <span>{isCheckingUpdate ? 'Проверяем…' : 'Проверить обновления'}</span>
+        </button>
+      )}
+
+      {pwaStatus && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex basis-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBB896] bg-[#EFE5CC]/80 px-3.5 py-2 text-xs text-[#3F2E1E] dark:border-[#4D3E2E] dark:bg-[#221B15] dark:text-[#E5D5BC]"
+        >
+          <span>{pwaStatus}</span>
+          <div className="flex items-center gap-2">
+            {updateAvailable && (
+              <>
+                <button
+                  type="button"
+                  onClick={applyUpdate}
+                  className="cursor-pointer rounded-md bg-[#8C2D19] px-2.5 py-1 text-xs font-medium text-[#FAF4E8] transition-colors hover:bg-[#722212] dark:bg-[#C44D36] dark:hover:bg-[#D45B43]"
+                >
+                  Обновить
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissUpdate}
+                  className="cursor-pointer rounded-md border border-[#A68B64] px-2.5 py-1 text-xs font-medium text-[#2B1F14] transition-colors hover:bg-[#E6D8B8] dark:border-[#5C4A36] dark:text-[#F2E7D2] dark:hover:bg-[#2C231B]"
+                >
+                  Позже
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              aria-label="Скрыть уведомление приложения"
+              onClick={clearStatus}
+              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#614B36] transition-colors hover:bg-[#E6D8B8] hover:text-[#2B1F14] dark:text-[#BFA98A] dark:hover:bg-[#33291F] dark:hover:text-[#F2E7D2]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {showGuide && (
         <div
@@ -55,7 +125,7 @@ export function PWAInstallButton() {
                 id="pwa-install-guide-title"
                 className="font-display text-2xl font-bold text-[#2B1F14] dark:text-[#F2E7D2]"
               >
-                {isIOS ? 'Установка на iPhone / iPad' : 'Установка в Chrome и GitHub Pages'}
+                {isIOS ? 'Установка на iPhone / iPad' : 'Установка в Chrome и обновление'}
               </h3>
               <button
                 type="button"
@@ -77,36 +147,36 @@ export function PWAInstallButton() {
               <ol className="mt-4 space-y-3 text-sm leading-relaxed text-[#4C3928] dark:text-[#D9C7AE]">
                 <li>
                   <strong className="text-[#2B1F14] dark:text-[#F2E7D2]">
-                    1. Включите сборку GitHub Pages:
+                    1. Установите как отдельное приложение Chrome (PWA):
                   </strong>{' '}
-                  в настройках репозитория откройте{' '}
+                  откройте{' '}
                   <code className="rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]">
-                    Settings → Pages → Source: GitHub Actions
-                  </code>
-                  . После пуша workflow автоматически соберёт{' '}
-                  <code className="rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]">
-                    dist/
+                    mixalood.github.io/Main/
                   </code>{' '}
-                  с относительным манифестом и Service Worker.
+                  в отдельной вкладке Chrome и нажмите «Установить приложение» или значок установки
+                  в адресной строке. У приложения отдельный идентификатор{' '}
+                  <code className="rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]">
+                    /Main/
+                  </code>
+                  , поэтому оно не конфликтует с другими вашими приложениями.
                 </li>
                 <li>
                   <strong className="text-[#2B1F14] dark:text-[#F2E7D2]">
-                    2. Установите как приложение Chrome (PWA):
+                    2. Проверка обновлений:
                   </strong>{' '}
-                  откройте опубликованную страницу на GitHub Pages в отдельной вкладке Chrome (не во
-                  встроенном окне предпросмотра) и нажмите эту кнопку снова — либо выберите значок
-                  установки в адресной строке Chrome.
+                  после публикации новой версии в репозитории нажмите кнопку «Проверить обновления»
+                  — загруженная версия применится без переустановки.
                 </li>
                 <li>
                   <strong className="text-[#2B1F14] dark:text-[#F2E7D2]">
-                    3. Или установите как расширение для Новой вкладки:
+                    3. Или установите как расширение Chrome:
                   </strong>{' '}
                   скачайте{' '}
                   <code className="rounded bg-[#E6D8B8] px-1.5 py-0.5 text-xs text-[#2B1F14] dark:bg-[#33291F] dark:text-[#F2E7D2]">
                     manifest.json
                   </code>{' '}
-                  ниже, положите его в <code className="font-mono text-xs">dist/</code> и загрузите
-                  папку через <code className="font-mono text-xs">chrome://extensions</code>.
+                  в разделе ниже и загрузите папку через{' '}
+                  <code className="font-mono text-xs">chrome://extensions</code>.
                 </li>
               </ol>
             )}

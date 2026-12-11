@@ -639,6 +639,10 @@
     height: calc(var(--spacing) * 5);
   }
 
+  .h-6 {
+    height: calc(var(--spacing) * 6);
+  }
+
   .h-7 {
     height: calc(var(--spacing) * 7);
   }
@@ -719,6 +723,10 @@
     width: calc(var(--spacing) * 5);
   }
 
+  .w-6 {
+    width: calc(var(--spacing) * 6);
+  }
+
   .w-7 {
     width: calc(var(--spacing) * 7);
   }
@@ -789,6 +797,10 @@
 
   .shrink-0 {
     flex-shrink: 0;
+  }
+
+  .basis-full {
+    flex-basis: 100%;
   }
 
   .border-collapse {
@@ -1037,6 +1049,10 @@
     border-color: #88a88c;
   }
 
+  .border-\[\#A5B89E\] {
+    border-color: #a5b89e;
+  }
+
   .border-\[\#A68B64\] {
     border-color: #a68b64;
   }
@@ -1097,6 +1113,10 @@
     background-color: #edf5ec;
   }
 
+  .bg-\[\#EEF4EB\] {
+    background-color: #eef4eb;
+  }
+
   .bg-\[\#EFE5CC\] {
     background-color: #efe5cc;
   }
@@ -1107,6 +1127,10 @@
 
   .bg-\[\#EFE5CC\]\/75 {
     background-color: oklab(92.3254% .00074172 .0348153 / .75);
+  }
+
+  .bg-\[\#EFE5CC\]\/80 {
+    background-color: oklab(92.3254% .00074172 .0348153 / .8);
   }
 
   .bg-\[\#F6EFE1\] {
@@ -1341,6 +1365,10 @@
     font-size: 11px;
   }
 
+  .text-\[13px\] {
+    font-size: 13px;
+  }
+
   .text-\[15px\] {
     font-size: 15px;
   }
@@ -1393,6 +1421,10 @@
 
   .text-\[\#2E5E3E\] {
     color: #2e5e3e;
+  }
+
+  .text-\[\#3F2E1E\] {
+    color: #3f2e1e;
   }
 
   .text-\[\#4C3928\] {
@@ -1659,8 +1691,16 @@
     cursor: not-allowed;
   }
 
+  .disabled\:cursor-wait:disabled {
+    cursor: wait;
+  }
+
   .disabled\:opacity-60:disabled {
     opacity: .6;
+  }
+
+  .disabled\:opacity-70:disabled {
+    opacity: .7;
   }
 
   @media (min-width: 40rem) {
@@ -1841,8 +1881,16 @@
     border-color: #34543c;
   }
 
+  .dark\:border-\[\#395541\]:where(.dark, .dark *) {
+    border-color: #395541;
+  }
+
   .dark\:bg-\[\#1B1510\]:where(.dark, .dark *) {
     background-color: #1b1510;
+  }
+
+  .dark\:bg-\[\#1C2A20\]:where(.dark, .dark *) {
+    background-color: #1c2a20;
   }
 
   .dark\:bg-\[\#2B221A\]:where(.dark, .dark *) {
@@ -1939,6 +1987,10 @@
 
   .dark\:text-\[\#D9C7AE\]:where(.dark, .dark *) {
     color: #d9c7ae;
+  }
+
+  .dark\:text-\[\#E5D5BC\]:where(.dark, .dark *) {
+    color: #e5d5bc;
   }
 
   .dark\:text-\[\#E58A76\]:where(.dark, .dark *) {
