@@ -29,9 +29,47 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&display=swap"
       rel="stylesheet"
     />
+    <script>
+      window.__loadStaticMixalooDBundle = function () {
+        if (window.__MIXALOOD_APP_BOOTED__ || window.__MIXALOOD_STATIC_FALLBACK_STARTED__) {
+          return;
+        }
+        window.__MIXALOOD_STATIC_FALLBACK_STARTED__ = true;
+
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = './assets/app.css';
+        document.head.appendChild(css);
+
+        var js = document.createElement('script');
+        js.type = 'module';
+        js.src = './assets/app.js';
+        document.body.appendChild(js);
+      };
+    </script>
   </head>
   <body class="bg-[#F6EFE1] text-[#2B1F14] antialiased selection:bg-[#8C2D19]/15 selection:text-[#6E1F10] dark:bg-[#17120E] dark:text-[#F2E7D2] dark:selection:bg-[#C9523B]/30 dark:selection:text-[#FAF3E6]">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script
+      type="module"
+      src="/src/main.tsx"
+      onerror="window.__loadStaticMixalooDBundle && window.__loadStaticMixalooDBundle()"
+    ></script>
+    <script>
+      if (!document.querySelector('link[rel="manifest"]')) {
+        var manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = './manifest.webmanifest';
+        document.head.appendChild(manifestLink);
+      }
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          if (!window.__MIXALOOD_APP_BOOTED__ && (!root || root.childElementCount === 0)) {
+            window.__loadStaticMixalooDBundle && window.__loadStaticMixalooDBundle();
+          }
+        }, 350);
+      });
+    </script>
   </body>
 </html>
