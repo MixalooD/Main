@@ -1,70 +1,91 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MixalooD Hub — Репозитории и приложения</title>
-    <meta
-      name="description"
-      content="Главная страница репозиториев GitHub и веб-приложений MixalooD для быстрого запуска, синхронизации и установки в Chrome."
-    />
-    <meta property="og:title" content="MixalooD Hub — Репозитории и приложения" />
-    <meta
-      property="og:description"
-      content="Главная страница репозиториев GitHub и веб-приложений MixalooD для быстрого запуска, синхронизации и установки в Chrome."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#382819" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="MixalooD" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&display=swap"
-      rel="stylesheet"
-    />
-    <script>
-      window.__loadStaticMixalooDBundle = function () {
-        if (window.__MIXALOOD_APP_BOOTED__ || window.__MIXALOOD_STATIC_FALLBACK_STARTED__) {
-          return;
-        }
-        window.__MIXALOOD_STATIC_FALLBACK_STARTED__ = true;
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проекты MixalooD</title>
+  <meta name="description" content="Библиотека, учебные сайты и тренажёры MixalooD.">
+  <meta name="theme-color" content="#faf8f3">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./install.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="page header-content">
+      <a class="brand" href="https://github.com/MixalooD" aria-label="Профиль MixalooD на GitHub">MixalooD</a>
+      <button class="install-button" id="install" type="button" hidden>Установить</button>
+    </div>
+  </header>
 
-        var css = document.createElement('link');
-        css.rel = 'stylesheet';
-        css.href = './assets/app.css';
-        document.head.appendChild(css);
+  <main class="page">
+    <div class="intro">
+      <h1>Мои проекты</h1>
+      <p>Электронная библиотека, конспекты и тренажёры.</p>
+    </div>
 
-        var js = document.createElement('script');
-        js.type = 'module';
-        js.src = './assets/app.js';
-        document.body.appendChild(js);
-      };
-    </script>
-  </head>
-  <body class="bg-[#F6EFE1] text-[#2B1F14] antialiased selection:bg-[#8C2D19]/15 selection:text-[#6E1F10] dark:bg-[#17120E] dark:text-[#F2E7D2] dark:selection:bg-[#C9523B]/30 dark:selection:text-[#FAF3E6]">
-    <div id="root"></div>
-    <script
-      type="module"
-      src="/src/main.tsx"
-      onerror="window.__loadStaticMixalooDBundle && window.__loadStaticMixalooDBundle()"
-    ></script>
-    <script>
-      window.addEventListener('load', function () {
-        setTimeout(function () {
-          var root = document.getElementById('root');
-          if (!window.__MIXALOOD_APP_BOOTED__ && (!root || root.childElementCount === 0)) {
-            window.__loadStaticMixalooDBundle && window.__loadStaticMixalooDBundle();
-          }
-        }, 350);
-      });
-    </script>
-  </body>
+    <ul class="projects">
+      <li class="project">
+        <div>
+          <h2>Полка XVII–XVIII веков</h2>
+          <p>Библиотека с заметками, закладками и чтением офлайн</p>
+        </div>
+        <div class="project-links">
+          <a href="https://mixalood.github.io/book-mixa-3/" aria-label="Открыть Полку XVII–XVIII веков">Открыть</a>
+          <a class="source" href="https://github.com/MixalooD/book-mixa-3" aria-label="Полка XVII–XVIII веков на GitHub">GitHub</a>
+        </div>
+      </li>
+      <li class="project">
+        <div>
+          <h2>Словесность XIX</h2>
+          <p>Лекции по истории русской литературы первой половины XIX века</p>
+        </div>
+        <div class="project-links">
+          <a href="https://mixalood.github.io/-/" aria-label="Открыть лекции по истории русской литературы">Открыть</a>
+          <a class="source" href="https://github.com/MixalooD/-" aria-label="Лекции по истории русской литературы на GitHub">GitHub</a>
+        </div>
+      </li>
+      <li class="project">
+        <div>
+          <h2>Русская фонетика</h2>
+          <p>Конспекты и тренажёры по Московской фонологической школе</p>
+        </div>
+        <div class="project-links">
+          <a href="https://mixalood.github.io/RP/" aria-label="Открыть Русскую фонетику">Открыть</a>
+          <a class="source" href="https://github.com/MixalooD/RP" aria-label="Русская фонетика на GitHub">GitHub</a>
+        </div>
+      </li>
+      <li class="project">
+        <div>
+          <h2>Жуковский, Батюшков, Баратынский</h2>
+          <p>Стихи, учебные материалы и читалка Лотмана</p>
+        </div>
+        <div class="project-links">
+          <a href="https://mixalood.github.io/HRL/" aria-label="Открыть Жуковского, Батюшкова и Баратынского">Открыть</a>
+          <a class="source" href="https://github.com/MixalooD/HRL" aria-label="Жуковский, Батюшков, Баратынский на GitHub">GitHub</a>
+        </div>
+      </li>
+      <li class="project">
+        <div>
+          <h2>Старославянский язык</h2>
+          <p>Словник, фонетика и тренажёры</p>
+        </div>
+        <div class="project-links">
+          <a href="https://mixalood.github.io/SSL/" aria-label="Открыть Старославянский язык">Открыть</a>
+          <a class="source" href="https://github.com/MixalooD/SSL" aria-label="Старославянский язык на GitHub">GitHub</a>
+        </div>
+      </li>
+    </ul>
+  </main>
+
+  <dialog id="install-guide" aria-labelledby="install-guide-title" aria-describedby="install-guide-text">
+    <h2 id="install-guide-title">Установка MixalooD</h2>
+    <p id="install-guide-text"></p>
+    <form method="dialog">
+      <button class="install-button" type="submit" autofocus>Закрыть</button>
+    </form>
+  </dialog>
+</body>
 </html>
