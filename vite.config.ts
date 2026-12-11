@@ -77,8 +77,7 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs still resolve

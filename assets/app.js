@@ -14654,7 +14654,9 @@ function App() {
 }
 // src/main.tsx
 window.__MIXALOOD_APP_BOOTED__ = true;
-if (typeof window !== "undefined" && "serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) window.addEventListener("load", () => {
-	navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
-});
+if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+	if (window.location.protocol === "https:" || window.location.hostname === "localhost") window.addEventListener("load", () => {
+		navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+	});
+}
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));

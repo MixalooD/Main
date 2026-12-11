@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mixalood-hub-v2';
+const CACHE_NAME = 'mixalood-hub-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -46,6 +46,15 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (
+    url.pathname.startsWith('/@vite') ||
+    url.pathname.startsWith('/@react-refresh') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/node_modules/')
+  ) {
     return;
   }
 
