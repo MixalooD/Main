@@ -2,14 +2,14 @@
   "id": "/Main/",
   "name": "MixalooD Hub — Репозитории и приложения",
   "short_name": "MixalooD",
-  "description": "Главная страница репозиториев GitHub и веб-приложений MixalooD для GitHub Pages и Google Chrome.",
+  "description": "Библиотека, учебные сайты и тренажёры MixalooD.",
   "lang": "ru",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F6EFE1",
-  "theme_color": "#382819",
+  "background_color": "#faf8f3",
+  "theme_color": "#faf8f3",
   "icons": [
     {
       "src": "./pwa-192x192.png",

@@ -1,99 +1,56 @@
-const CACHE_PREFIX = 'mixalood-hub-';
-const CACHE_NAME = 'mixalood-hub-v4';
-const PRECACHE_URLS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon.svg',
-  './pwa-192x192.png',
-  './pwa-512x512.png',
-  './pwa-maskable-512x512.png',
-  './apple-touch-icon.png',
-  './assets/app.js',
-  './assets/app.css',
-];
+const CACHE_NAME = 'mixalood-hub-v5';
+const SCOPE = new URL(self.registration.scope);
+const HOME = new URL('./index.html', SCOPE).href;
+const ASSETS = new Set([
+  HOME,
+  new URL('./style.css', SCOPE).href,
+  new URL('./install.js', SCOPE).href,
+  new URL('./manifest.webmanifest', SCOPE).href,
+  new URL('./icon.svg', SCOPE).href,
+  new URL('./apple-touch-icon.png', SCOPE).href,
+  new URL('./pwa-192x192.png', SCOPE).href,
+  new URL('./pwa-512x512.png', SCOPE).href,
+  new URL('./pwa-maskable-512x512.png', SCOPE).href,
+]);
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) =>
-        Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url))),
-      ),
-  );
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll([...ASSETS].map((url) => new Request(url, {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-            .map((key) => caches.delete(key)),
-        ),
-      )
-      .then(() => self.clients.claim()),
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter((key) => /^mixalood-hub-v\d+$/.test(key) && key !== CACHE_NAME)
+      .map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  if (request.method !== 'GET') {
-    return;
-  }
+  const {request} = event;
+  if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) {
-    return;
-  }
+  const isHome = request.mode === 'navigate' && url.origin === SCOPE.origin &&
+    (url.pathname === SCOPE.pathname || url.pathname === new URL(HOME).pathname);
+  const key = isHome ? HOME : url.href;
+  if (!ASSETS.has(key)) return;
 
-  // Strictly limit handling to this app's own subpath scope (e.g. /Main/)
-  if (!url.href.startsWith(self.registration.scope)) {
-    return;
-  }
-
-  if (
-    url.pathname.startsWith('/@vite') ||
-    url.pathname.startsWith('/@react-refresh') ||
-    url.pathname.startsWith('/src/') ||
-    url.pathname.startsWith('/node_modules/')
-  ) {
-    return;
-  }
-
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          return response;
-        })
-        .catch(() => caches.match('./index.html')),
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) {
-        return cached;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(request, {cache: 'no-cache'});
+      if (response.ok) {
+        await cache.put(key, response.clone()).catch(() => {});
       }
-      return fetch(request).then((response) => {
-        if (response && response.status === 200) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      });
-    }),
-  );
+      return response;
+    } catch {
+      return await cache.match(key) || Response.error();
+    }
+  })());
 });

@@ -1,6 +1,0 @@
-{
-  "name": "MixalooD Hub — Репозитории и приложения",
-  "description": "Главная страница репозиториев GitHub и веб-приложений MixalooD для быстрого запуска, синхронизации и установки в Chrome.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
