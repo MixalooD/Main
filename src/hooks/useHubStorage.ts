@@ -3,7 +3,7 @@ import {GITHUB_REPOS_API_URL, SEED_PROJECTS} from '../data/seedProjects';
 import type {GitHubApiRepo, HubItem, HubViewMode, ProjectFormValues} from '../types/hub';
 import {extractRepoSlug, mergeGitHubRepos} from '../utils/hubLogic';
 
-const STORAGE_ITEMS_KEY = 'mixalood_hub_items_v1';
+const STORAGE_ITEMS_KEY = 'mixalood_hub_items_v2';
 const STORAGE_THEME_KEY = 'mixalood_hub_theme_v1';
 const STORAGE_VIEW_KEY = 'mixalood_hub_view_v1';
 const STORAGE_SYNC_KEY = 'mixalood_hub_last_sync_v1';

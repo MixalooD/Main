@@ -144,6 +144,12 @@ export function mergeGitHubRepos(existingItems: HubItem[], remoteRepos: GitHubAp
     const normalizedUrl = remote.html_url.toLowerCase().replace(/\/+$/, '');
     const match = byRepoUrl.get(normalizedUrl) ?? bySlug.get(remote.name.toLowerCase());
 
+    const derivedPagesUrl = remote.has_pages
+      ? `https://mixalood.github.io/${encodeURIComponent(remote.name)}/`
+      : '';
+    const resolvedAppUrl =
+      remote.homepage && isValidHttpUrl(remote.homepage) ? remote.homepage : derivedPagesUrl;
+
     if (match) {
       const current = updatedMap.get(match.id) ?? match;
       updatedMap.set(match.id, {
@@ -151,7 +157,7 @@ export function mergeGitHubRepos(existingItems: HubItem[], remoteRepos: GitHubAp
         name: current.name || remote.name,
         repoSlug: remote.name,
         repoUrl: remote.html_url,
-        appUrl: remote.homepage && isValidHttpUrl(remote.homepage) ? remote.homepage : current.appUrl,
+        appUrl: resolvedAppUrl || current.appUrl,
         description: remote.description?.trim() ? remote.description.trim() : current.description,
         language: remote.language?.trim() ? remote.language.trim() : current.language,
         defaultBranch: remote.default_branch ?? current.defaultBranch,
@@ -161,16 +167,15 @@ export function mergeGitHubRepos(existingItems: HubItem[], remoteRepos: GitHubAp
       });
     } else {
       const newId = `gh-${remote.id}`;
-      const hasHomepage = Boolean(remote.homepage && isValidHttpUrl(remote.homepage));
       updatedMap.set(newId, {
         id: newId,
         name: remote.name,
         repoSlug: remote.name,
         repoUrl: remote.html_url,
-        appUrl: hasHomepage && remote.homepage ? remote.homepage : '',
+        appUrl: resolvedAppUrl,
         description:
           remote.description?.trim() || `Публичный репозиторий ${remote.name} в аккаунте MixalooD.`,
-        category: hasHomepage ? 'app' : 'repository',
+        category: resolvedAppUrl ? 'app' : 'repository',
         visibility: remote.private ? 'private' : 'public',
         language: remote.language?.trim() || 'GitHub',
         defaultBranch: remote.default_branch ?? 'main',
@@ -274,18 +279,16 @@ export function generateHubReadme(items: HubItem[], username: string): string {
 
   lines.push(
     '',
+    '## Публикация на GitHub Pages',
+    '',
+    '1. Откройте настройки репозитория: **Settings → Pages**.',
+    '2. В поле **Source** выберите **GitHub Actions** (файл `.github/workflows/deploy.yml` уже включён в репозиторий).',
+    '3. После завершения workflow сайт откроется по адресу GitHub Pages с относительными путями (`base: "./"`) и работающим Service Worker для установки в Chrome.',
+    '',
     '## Быстрый запуск в Chrome',
     '',
-    '1. **Как приложение Chrome (PWA)**: откройте опубликованную страницу на GitHub Pages и нажмите значок установки в адресной строке Chrome.',
+    '1. **Как приложение Chrome (PWA)**: откройте опубликованную страницу на GitHub Pages в отдельной вкладке Chrome и нажмите «Установить в Chrome».',
     '2. **Как стартовая страница (Manifest V3)**: выполните `npm run build`, положите `manifest.json` в папку `dist/` и загрузите её через `chrome://extensions` (Режим разработчика → Загрузить распакованное расширение).',
-    '',
-    '## Разработка и публикация',
-    '',
-    '```bash',
-    'npm install',
-    'npm run dev',
-    'npm run build',
-    '```',
   );
 
   return lines.join('\n');
@@ -306,7 +309,7 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -318,11 +321,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies
-        run: npm ci
-      - name: Build static bundle
+        run: npm install --no-audit --no-fund
+      - name: Build static PWA bundle
         run: npm run build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

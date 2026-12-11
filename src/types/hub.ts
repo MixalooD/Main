@@ -47,6 +47,7 @@ export interface GitHubApiRepo {
   stargazers_count?: number;
   updated_at?: string;
   private?: boolean;
+  has_pages?: boolean;
 }
 
 export interface ChromeManifestConfig {

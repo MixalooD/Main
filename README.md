@@ -1,26 +1,20 @@
-# MixalooD Hub — Репозитории и приложения
+# MixalooD Hub — Главная страница репозиториев и приложений
 
-Главная страница для всех публичных репозиториев GitHub и веб-приложений профиля [MixalooD](https://github.com/MixalooD), подготовленная для публикации на GitHub Pages, установки как приложение Chrome (PWA) и запуска в качестве стартовой вкладки расширения Chrome (Manifest V3).
+Единая главная страница для публичных репозиториев и веб-приложений [MixalooD](https://github.com/MixalooD), оформленная в рыцарской пергаментно-геральдической эстетике в духе **Полки XVII–XVIII веков** (`book-mixa-3`).
 
 ## Публичные репозитории (5)
 
-| Проект | GitHub | GitHub Pages / Приложение |
-| --- | --- | --- |
-| **-** | https://github.com/MixalooD/- | https://mixalood.github.io/-/ |
-| **book-mixa-3** | https://github.com/MixalooD/book-mixa-3 | https://mixalood.github.io/book-mixa-3/ |
-| **HRL** | https://github.com/MixalooD/HRL | https://mixalood.github.io/HRL/ |
-| **RP** | https://github.com/MixalooD/RP | https://mixalood.github.io/RP/ |
-| **SSL** | https://github.com/MixalooD/SSL | https://mixalood.github.io/SSL/ |
+| Проект | Описание | GitHub | GitHub Pages |
+| --- | --- | --- | --- |
+| **book-mixa-3** | Полка XVII–XVIII веков — электронная библиотека | https://github.com/MixalooD/book-mixa-3 | https://mixalood.github.io/book-mixa-3/ |
+| **-** | ИРЛ лекции | https://github.com/MixalooD/- | https://mixalood.github.io/-/ |
+| **RP** | Русская фонетика | https://github.com/MixalooD/RP | https://mixalood.github.io/RP/ |
+| **HRL** | Веб-проект HRL | https://github.com/MixalooD/HRL | https://mixalood.github.io/HRL/ |
+| **SSL** | Веб-инструменты SSL | https://github.com/MixalooD/SSL | https://mixalood.github.io/SSL/ |
 
-## Запуск и сборка
+## Как включить GitHub Pages (чтобы сайт и установка в Chrome работали)
 
-```bash
-npm install
-npm run dev
-npm run build
-```
-
-## Использование в Chrome
-
-1. **Как PWA-приложение**: откройте развёрнутую страницу в Google Chrome и нажмите кнопку «Установить в Chrome».
-2. **Как стартовая вкладка (Manifest V3)**: скачайте `manifest.json` на вкладке «Chrome (Manifest V3)» внутри приложения, поместите его в папку `dist/` и загрузите через `chrome://extensions` (Режим разработчика → Загрузить распакованное расширение).
+1. Откройте в репозитории вкладку **Settings → Pages**.
+2. В разделе **Build and deployment → Source** выберите **GitHub Actions** (вместо `Deploy from a branch`).
+3. После push в `main` workflow `.github/workflows/deploy.yml` соберёт `dist/` с относительными путями (`base: "./"`), относительным PWA-манифестом и Service Worker.
+4. Откройте готовую ссылку `https://mixalood.github.io/<имя-репозитория>/` в отдельной вкладке Chrome — кнопка **«Установить в Chrome»** и иконка установки в адресной строке станут активными.

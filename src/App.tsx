@@ -100,7 +100,7 @@ export default function App() {
   const hasActiveFilters = Boolean(searchQuery.trim()) || filter !== 'all';
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#09090B] transition-colors duration-150 dark:bg-[#09090B] dark:text-[#F4F4F5]">
+    <div className="min-h-screen bg-[#F6EFE1] text-[#2B1F14] transition-colors duration-150 dark:bg-[#17120E] dark:text-[#F2E7D2]">
       <TopBar onAddProject={handleOpenCreateForm} />
 
       <main>
@@ -121,15 +121,16 @@ export default function App() {
             <div>
               <h2
                 id="repositories-heading"
-                className="font-display text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
+                className="font-display text-3xl font-bold tracking-tight text-[#2B1F14] dark:text-[#F2E7D2]"
               >
                 Репозитории и приложения
               </h2>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                Публичные проекты MixalooD с быстрым переходом к исходному коду и веб-версиям.
+              <p className="mt-1 text-sm text-[#614B36] dark:text-[#BFA98A]">
+                Публичные проекты MixalooD с быстрым переходом к исходному коду и страницам GitHub
+                Pages.
               </p>
             </div>
-            <span className="font-mono tabular-nums text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="font-mono tabular-nums text-xs text-[#614B36] dark:text-[#BFA98A]">
               Показано: {visibleItems.length} из {items.length}
             </span>
           </div>

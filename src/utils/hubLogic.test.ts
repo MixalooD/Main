@@ -5,6 +5,7 @@ import {
   buildGitCloneCommand,
   filterAndSortItems,
   generateChromeManifest,
+  generateGitHubPagesWorkflow,
   generateHubReadme,
   getHubStats,
   mergeGitHubRepos,
@@ -14,14 +15,16 @@ import {
 
 test('seed projects contain all 5 requested MixalooD public repositories', () => {
   assert.equal(SEED_PROJECTS.length, 5);
-  const urls = SEED_PROJECTS.map((p) => p.repoUrl);
-  assert.deepEqual(urls, [
+  const urls = new Set(SEED_PROJECTS.map((p) => p.repoUrl));
+  for (const expected of [
     'https://github.com/MixalooD/-',
     'https://github.com/MixalooD/book-mixa-3',
     'https://github.com/MixalooD/HRL',
     'https://github.com/MixalooD/RP',
     'https://github.com/MixalooD/SSL',
-  ]);
+  ]) {
+    assert.ok(urls.has(expected), `Missing seed repo ${expected}`);
+  }
 });
 
 test('filterAndSortItems filters by search query, category, and pinned state', () => {
@@ -49,7 +52,7 @@ test('filterAndSortItems filters by search query, category, and pinned state', (
     filter: 'all',
     sort: 'updated',
   });
-  assert.equal(byUpdated[0].name, 'book-mixa-3');
+  assert.equal(byUpdated[0].name, 'RP');
 });
 
 test('validateProjectInput enforces required title and valid http(s) URLs', () => {
@@ -91,7 +94,7 @@ test('validateProjectInput enforces required title and valid http(s) URLs', () =
   assert.equal(validResult.valid, true);
 });
 
-test('mergeGitHubRepos updates matching seed items while preserving pins and adds new repos', () => {
+test('mergeGitHubRepos updates matching seed items, preserves pins, and derives GitHub Pages URLs', () => {
   const merged = mergeGitHubRepos(SEED_PROJECTS, [
     {
       id: 101,
@@ -108,6 +111,7 @@ test('mergeGitHubRepos updates matching seed items while preserving pins and add
       name: 'new-chrome-ext',
       html_url: 'https://github.com/MixalooD/new-chrome-ext',
       homepage: null,
+      has_pages: true,
       description: 'New Chrome extension repo',
       language: 'JavaScript',
       stargazers_count: 3,
@@ -123,11 +127,14 @@ test('mergeGitHubRepos updates matching seed items while preserving pins and add
   assert.equal(hrl.stars, 12);
   assert.equal(hrl.appUrl, 'https://hrl.example.com');
 
+  const newExt = merged.find((item) => item.repoSlug === 'new-chrome-ext');
+  assert.equal(newExt?.appUrl, 'https://mixalood.github.io/new-chrome-ext/');
+
   const dash = merged.find((item) => item.repoSlug === '-');
   assert.equal(dash?.pinned, true);
 });
 
-test('generateChromeManifest outputs valid Manifest V3 with newtab override', () => {
+test('generateChromeManifest and generateGitHubPagesWorkflow output valid configs', () => {
   const raw = generateChromeManifest({
     extensionName: 'MixalooD Hub',
     shortName: 'MixalooD',
@@ -142,6 +149,11 @@ test('generateChromeManifest outputs valid Manifest V3 with newtab override', ()
   assert.equal(parsed.chrome_url_overrides.newtab, 'index.html');
   assert.equal(parsed.action.default_popup, 'index.html');
   assert.equal(parsed.version, '1.2.0');
+
+  const workflow = generateGitHubPagesWorkflow();
+  assert.ok(workflow.includes('npm install --no-audit --no-fund'));
+  assert.ok(workflow.includes('actions/configure-pages@v5'));
+  assert.ok(!workflow.includes('npm ci'));
 });
 
 test('generateHubReadme includes every item URL and buildGitCloneCommand formats clone URL', () => {

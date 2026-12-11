@@ -11,9 +11,9 @@ export function OfflineIndicator() {
   return (
     <div
       role="status"
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg border border-amber-700/30 bg-amber-600 px-3.5 py-2 text-xs font-medium text-white shadow-sm"
+      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg border border-[#8B672B] bg-[#382819] px-3.5 py-2 text-xs font-medium text-[#FAF4E8] shadow-sm"
     >
-      <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <WifiOff className="h-3.5 w-3.5 shrink-0 text-[#D4A759]" aria-hidden="true" />
       <span>Автономный режим — используются сохранённые локально проекты.</span>
     </div>
   );

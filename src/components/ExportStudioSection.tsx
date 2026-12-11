@@ -1,6 +1,7 @@
 import {Check, Copy, Download, RotateCcw, Upload} from 'lucide-react';
 import {useMemo, useState} from 'react';
-import {APP_ICON_VISUAL_URL, GITHUB_USERNAME} from '../data/seedProjects';
+import {APP_ICON_VISUAL_URL} from '../assets/visuals';
+import {GITHUB_USERNAME} from '../data/seedProjects';
 import type {ChromeManifestConfig, HubItem} from '../types/hub';
 import {
   generateChromeManifest,
@@ -123,80 +124,82 @@ export function ExportStudioSection({
   return (
     <section
       id="chrome-github"
-      className="mx-auto max-w-6xl border-t border-zinc-200 px-4 py-14 sm:px-6 lg:px-8 dark:border-zinc-800"
+      className="mx-auto max-w-6xl border-t border-[#CBB896] px-4 py-14 sm:px-6 lg:px-8 dark:border-[#3D3124]"
     >
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs font-medium text-[#8B672B] dark:text-[#D4A759]">
             Публикация и интеграция
           </p>
-          <h2 className="font-display text-balance mt-2 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+          <h2 className="font-display text-balance mt-2 text-3xl font-bold tracking-tight text-[#2B1F14] dark:text-[#F2E7D2]">
             Готовый репозиторий GitHub и приложение Chrome
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-            Все файлы конфигурации генерируются автоматически на основе вашего текущего списка
-            проектов. Используйте хаб как сайт на GitHub Pages, PWA-приложение Chrome или
-            расширение для новой вкладки.
+          <p className="mt-3 text-sm leading-relaxed text-[#4C3928] dark:text-[#D5C3AA]">
+            Сборка настроена с относительными путями (<code className="font-mono text-xs">base: &quot;./&quot;</code>) и
+            workflow <code className="font-mono text-xs">.github/workflows/deploy.yml</code> — сайт
+            работает на любом адресе GitHub Pages и устанавливается в Chrome.
           </p>
 
-          <div className="mt-6 flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#121215]">
-            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 dark:border-zinc-700">
+          <div className="heraldic-frame mt-6 flex items-center gap-4 rounded-xl border border-[#CBB896] bg-[#FAF4E8] p-4 dark:border-[#3D3124] dark:bg-[#221B15]">
+            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#A68B64] bg-[#2B1F14] dark:border-[#5C4A36]">
               {!iconFailed ? (
                 <img
                   src={APP_ICON_VISUAL_URL}
-                  alt="Иконка приложения MixalooD Hub для Chrome"
+                  alt="Гербовая иконка приложения MixalooD Hub для Chrome"
                   referrerPolicy="no-referrer"
                   onError={() => setIconFailed(true)}
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="font-display flex h-full w-full items-center justify-center text-lg font-bold text-white">
+                <div className="font-display flex h-full w-full items-center justify-center text-xl font-bold text-[#FAF4E8]">
                   M
                 </div>
               )}
             </div>
             <div className="min-w-0">
-              <div className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+              <div className="font-display text-lg font-bold text-[#2B1F14] dark:text-[#F2E7D2]">
                 MixalooD Hub · Manifest V3 &amp; PWA
               </div>
-              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                Иконки 192px и 512px уже подготовлены в папке{' '}
-                <code className="font-mono text-[11px]">public/</code>.
+              <p className="mt-0.5 text-xs text-[#614B36] dark:text-[#BFA98A]">
+                Гербовые иконки 192px и 512px сохранены в <code className="font-mono text-[11px]">public/</code>.
               </p>
             </div>
           </div>
 
-          <ol className="mt-6 space-y-3 text-sm text-zinc-600 dark:text-zinc-300">
+          <ol className="mt-6 space-y-3 text-sm text-[#4C3928] dark:text-[#D5C3AA]">
             <li>
-              <span className="font-semibold text-zinc-950 dark:text-zinc-50">01. GitHub:</span>{' '}
-              создайте репозиторий <code className="font-mono text-xs">MixalooD.github.io</code> и
-              добавьте сгенерированные <code className="font-mono text-xs">README.md</code> и{' '}
-              <code className="font-mono text-xs">deploy.yml</code>.
+              <span className="font-semibold text-[#2B1F14] dark:text-[#F2E7D2]">
+                01. GitHub Pages:
+              </span>{' '}
+              откройте в репозитории <code className="font-mono text-xs">Settings → Pages</code> и
+              выберите <strong className="text-[#2B1F14] dark:text-[#F2E7D2]">Source: GitHub Actions</strong>{' '}
+              — workflow уже добавлен в репозиторий.
             </li>
             <li>
-              <span className="font-semibold text-zinc-950 dark:text-zinc-50">
-                02. Chrome Расширение:
+              <span className="font-semibold text-[#2B1F14] dark:text-[#F2E7D2]">
+                02. Установка в Chrome (PWA):
+              </span>{' '}
+              откройте опубликованную страницу на GitHub Pages в отдельной вкладке Chrome и нажмите
+              «Установить в Chrome».
+            </li>
+            <li>
+              <span className="font-semibold text-[#2B1F14] dark:text-[#F2E7D2]">
+                03. Расширение Chrome:
               </span>{' '}
               после <code className="font-mono text-xs">npm run build</code> сохраните{' '}
               <code className="font-mono text-xs">manifest.json</code> в{' '}
-              <code className="font-mono text-xs">dist/</code> и откройте{' '}
+              <code className="font-mono text-xs">dist/</code> и загрузите через{' '}
               <code className="font-mono text-xs">chrome://extensions</code>.
-            </li>
-            <li>
-              <span className="font-semibold text-zinc-950 dark:text-zinc-50">
-                03. Chrome App (PWA):
-              </span>{' '}
-              устанавливается в один клик с любого устройства с поддержкой офлайн-кэша.
             </li>
           </ol>
         </div>
 
         <div id="export" className="lg:col-span-8">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121215]">
+          <div className="heraldic-frame rounded-xl border border-[#CBB896] bg-[#FAF4E8] p-5 sm:p-6 dark:border-[#3D3124] dark:bg-[#221B15]">
             <div
               role="tablist"
               aria-label="Файлы экспорта для GitHub и Chrome"
-              className="flex flex-wrap items-center gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900"
+              className="flex flex-wrap items-center gap-1 rounded-lg border border-[#D4C29E] bg-[#EAE0C8] p-1 dark:border-[#3D3124] dark:bg-[#19130E]"
             >
               {(
                 [
@@ -216,8 +219,8 @@ export function ExportStudioSection({
                     onClick={() => setActiveTab(tab.id)}
                     className={`min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                       selected
-                        ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
-                        : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                        ? 'bg-[#2B1F14] text-[#FAF4E8] shadow-xs dark:bg-[#D4A759] dark:text-[#17120E]'
+                        : 'text-[#614B36] hover:text-[#2B1F14] dark:text-[#BFA98A] dark:hover:text-[#F2E7D2]'
                     }`}
                   >
                     {tab.label}
@@ -232,7 +235,7 @@ export function ExportStudioSection({
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="chrome-ext-name"
-                      className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                      className="block text-xs font-medium text-[#614B36] dark:text-[#BFA98A]"
                     >
                       Название расширения Chrome
                     </label>
@@ -246,14 +249,14 @@ export function ExportStudioSection({
                           extensionName: event.target.value,
                         }))
                       }
-                      className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-950 focus:border-[#2563EB] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                      className="mt-1 h-9 w-full rounded-lg border border-[#CBB896] bg-[#F6EFE1] px-3 text-sm text-[#2B1F14] focus:border-[#8C2D19] focus:bg-[#FAF4E8] focus:outline-none dark:border-[#4D3E2E] dark:bg-[#17120E] dark:text-[#F2E7D2]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="chrome-ext-version"
-                      className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                      className="block text-xs font-medium text-[#614B36] dark:text-[#BFA98A]"
                     >
                       Версия
                     </label>
@@ -267,12 +270,12 @@ export function ExportStudioSection({
                           version: event.target.value,
                         }))
                       }
-                      className="font-mono mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-950 focus:border-[#2563EB] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                      className="font-mono mt-1 h-9 w-full rounded-lg border border-[#CBB896] bg-[#F6EFE1] px-3 text-xs text-[#2B1F14] focus:border-[#8C2D19] focus:bg-[#FAF4E8] focus:outline-none dark:border-[#4D3E2E] dark:bg-[#17120E] dark:text-[#F2E7D2]"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-5 pt-1 text-xs text-zinc-700 dark:text-zinc-300">
+                <div className="flex flex-wrap gap-5 pt-1 text-xs text-[#4C3928] dark:text-[#D5C3AA]">
                   <label className="inline-flex cursor-pointer items-center gap-2">
                     <input
                       type="checkbox"
@@ -283,7 +286,7 @@ export function ExportStudioSection({
                           overrideNewTab: event.target.checked,
                         }))
                       }
-                      className="h-4 w-4 rounded border-zinc-300 accent-[#2563EB]"
+                      className="h-4 w-4 rounded border-[#A68B64] accent-[#8C2D19]"
                     />
                     <span>Открывать как «Новую вкладку» Chrome</span>
                   </label>
@@ -298,24 +301,24 @@ export function ExportStudioSection({
                           enableActionPopup: event.target.checked,
                         }))
                       }
-                      className="h-4 w-4 rounded border-zinc-300 accent-[#2563EB]"
+                      className="h-4 w-4 rounded border-[#A68B64] accent-[#8C2D19]"
                     />
                     <span>Кнопка быстрого вызова в панели Chrome</span>
                   </label>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 dark:border-zinc-800">
-                  <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5">
-                    <span className="font-mono text-xs text-zinc-400">manifest.json</span>
+                <div className="overflow-hidden rounded-xl border border-[#4D3E2E] bg-[#1E1711]">
+                  <div className="flex items-center justify-between border-b border-[#3A2E23] px-4 py-2.5">
+                    <span className="font-mono text-xs text-[#CBB896]">manifest.json</span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleCopy('chrome', chromeManifestText)}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700 px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#5C4A36] px-2.5 text-xs font-medium text-[#F2E7D2] transition-colors hover:bg-[#2F251C]"
                       >
                         {copiedKey === 'chrome' ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                            <Check className="h-3.5 w-3.5 text-[#8FD3A4]" aria-hidden="true" />
                             <span>Скопировано</span>
                           </>
                         ) : (
@@ -330,14 +333,14 @@ export function ExportStudioSection({
                         onClick={() =>
                           downloadTextFile('manifest.json', chromeManifestText, 'application/json')
                         }
-                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-[#2563EB] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-[#8C2D19] px-2.5 text-xs font-medium text-[#FAF4E8] transition-colors hover:bg-[#A63821]"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Скачать</span>
                       </button>
                     </div>
                   </div>
-                  <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
+                  <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-[#EFE5CC]">
                     <code>{chromeManifestText}</code>
                   </pre>
                 </div>
@@ -346,22 +349,22 @@ export function ExportStudioSection({
 
             {activeTab === 'readme' && (
               <div className="mt-5 space-y-3">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs text-[#614B36] dark:text-[#BFA98A]">
                   Автоматически обновляемый файл <code className="font-mono">README.md</code> для
                   корня вашего GitHub-репозитория ({items.length} проектов).
                 </p>
-                <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 dark:border-zinc-800">
-                  <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5">
-                    <span className="font-mono text-xs text-zinc-400">README.md</span>
+                <div className="overflow-hidden rounded-xl border border-[#4D3E2E] bg-[#1E1711]">
+                  <div className="flex items-center justify-between border-b border-[#3A2E23] px-4 py-2.5">
+                    <span className="font-mono text-xs text-[#CBB896]">README.md</span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleCopy('readme', readmeText)}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700 px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#5C4A36] px-2.5 text-xs font-medium text-[#F2E7D2] transition-colors hover:bg-[#2F251C]"
                       >
                         {copiedKey === 'readme' ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                            <Check className="h-3.5 w-3.5 text-[#8FD3A4]" aria-hidden="true" />
                             <span>Скопировано</span>
                           </>
                         ) : (
@@ -374,7 +377,7 @@ export function ExportStudioSection({
                       <button
                         type="button"
                         onClick={() => downloadTextFile('README.md', readmeText, 'text/markdown')}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-[#2563EB] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-[#8C2D19] px-2.5 text-xs font-medium text-[#FAF4E8] transition-colors hover:bg-[#A63821]"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Скачать</span>
@@ -383,7 +386,7 @@ export function ExportStudioSection({
                   </div>
                   <pre
                     data-testid="readme-preview"
-                    className="max-h-80 overflow-auto p-4 font-mono text-xs leading-relaxed text-zinc-200"
+                    className="max-h-80 overflow-auto p-4 font-mono text-xs leading-relaxed text-[#EFE5CC]"
                   >
                     <code>{readmeText}</code>
                   </pre>
@@ -393,26 +396,28 @@ export function ExportStudioSection({
 
             {activeTab === 'workflow' && (
               <div className="mt-5 space-y-3">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Поместите этот файл по пути{' '}
-                  <code className="font-mono">.github/workflows/deploy.yml</code> — GitHub Actions
-                  будет автоматически публиковать главную страницу на GitHub Pages при каждом push в{' '}
-                  <code className="font-mono">main</code>.
+                <p className="text-xs text-[#614B36] dark:text-[#BFA98A]">
+                  Этот файл уже добавлен в репозиторий по пути{' '}
+                  <code className="font-mono">.github/workflows/deploy.yml</code>. Включите{' '}
+                  <strong className="text-[#2B1F14] dark:text-[#F2E7D2]">
+                    Settings → Pages → Source: GitHub Actions
+                  </strong>
+                  , чтобы сборка публиковалась автоматически.
                 </p>
-                <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 dark:border-zinc-800">
-                  <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5">
-                    <span className="font-mono text-xs text-zinc-400">
+                <div className="overflow-hidden rounded-xl border border-[#4D3E2E] bg-[#1E1711]">
+                  <div className="flex items-center justify-between border-b border-[#3A2E23] px-4 py-2.5">
+                    <span className="font-mono text-xs text-[#CBB896]">
                       .github/workflows/deploy.yml
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleCopy('workflow', workflowText)}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700 px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#5C4A36] px-2.5 text-xs font-medium text-[#F2E7D2] transition-colors hover:bg-[#2F251C]"
                       >
                         {copiedKey === 'workflow' ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                            <Check className="h-3.5 w-3.5 text-[#8FD3A4]" aria-hidden="true" />
                             <span>Скопировано</span>
                           </>
                         ) : (
@@ -425,14 +430,14 @@ export function ExportStudioSection({
                       <button
                         type="button"
                         onClick={() => downloadTextFile('deploy.yml', workflowText, 'text/yaml')}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-[#2563EB] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-[#8C2D19] px-2.5 text-xs font-medium text-[#FAF4E8] transition-colors hover:bg-[#A63821]"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Скачать</span>
                       </button>
                     </div>
                   </div>
-                  <pre className="max-h-80 overflow-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
+                  <pre className="max-h-80 overflow-auto p-4 font-mono text-xs leading-relaxed text-[#EFE5CC]">
                     <code>{workflowText}</code>
                   </pre>
                 </div>
@@ -441,12 +446,12 @@ export function ExportStudioSection({
 
             {activeTab === 'backup' && (
               <div className="mt-5 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4 dark:border-zinc-800">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFCFAF] pb-4 dark:border-[#34291E]">
                   <div>
-                    <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                    <h3 className="text-sm font-semibold text-[#2B1F14] dark:text-[#F2E7D2]">
                       Перенос настроек между устройствами
                     </h3>
-                    <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="mt-0.5 text-xs text-[#614B36] dark:text-[#BFA98A]">
                       Сохраните список проектов, ссылки и закрепления в JSON или загрузите резервную
                       копию.
                     </p>
@@ -457,13 +462,13 @@ export function ExportStudioSection({
                       onClick={() =>
                         downloadTextFile('mixalood-hub-backup.json', backupJsonText, 'application/json')
                       }
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#8C2D19] px-3.5 py-1.5 text-xs font-medium text-[#FAF4E8] transition-colors hover:bg-[#722212] dark:bg-[#C44D36] dark:hover:bg-[#D45B43]"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Экспортировать JSON</span>
                     </button>
 
-                    <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                    <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#A68B64] bg-[#EFE5CC] px-3.5 py-1.5 text-xs font-medium text-[#2B1F14] transition-colors hover:bg-[#E6D8B8] dark:border-[#5C4A36] dark:bg-[#2B221A] dark:text-[#F2E7D2] dark:hover:bg-[#352A20]">
                       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Загрузить файл</span>
                       <input
@@ -479,7 +484,7 @@ export function ExportStudioSection({
                 <div>
                   <label
                     htmlFor="hub-json-import-textarea"
-                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                    className="block text-xs font-medium text-[#4C3928] dark:text-[#D5C3AA]"
                   >
                     Или вставьте JSON-конфигурацию вручную
                   </label>
@@ -494,13 +499,13 @@ export function ExportStudioSection({
                       }
                     }}
                     placeholder='{"items": [{"name": "my-app", "repoUrl": "https://github.com/MixalooD/my-app"}]}'
-                    className="font-mono mt-1.5 w-full rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-950 focus:border-[#2563EB] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="font-mono mt-1.5 w-full rounded-lg border border-[#CBB896] bg-[#F6EFE1] p-3 text-xs text-[#2B1F14] focus:border-[#8C2D19] focus:bg-[#FAF4E8] focus:outline-none dark:border-[#4D3E2E] dark:bg-[#17120E] dark:text-[#F2E7D2]"
                   />
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={handleImportSubmit}
-                      className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                      className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-[#A68B64] bg-[#EFE5CC] px-3.5 py-1.5 text-xs font-medium text-[#2B1F14] transition-colors hover:bg-[#E6D8B8] dark:border-[#5C4A36] dark:bg-[#2B221A] dark:text-[#F2E7D2] dark:hover:bg-[#352A20]"
                     >
                       Применить JSON
                     </button>
@@ -509,7 +514,7 @@ export function ExportStudioSection({
                       <button
                         type="button"
                         onClick={() => setConfirmReset(true)}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[#614B36] transition-colors hover:bg-[#EFE5CC] hover:text-[#2B1F14] dark:text-[#BFA98A] dark:hover:bg-[#2E241C] dark:hover:text-[#F2E7D2]"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Сбросить к 5 базовым</span>
@@ -519,7 +524,7 @@ export function ExportStudioSection({
                         <button
                           type="button"
                           onClick={() => setConfirmReset(false)}
-                          className="inline-flex min-h-8 cursor-pointer items-center rounded-md border border-zinc-200 px-2.5 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+                          className="inline-flex min-h-8 cursor-pointer items-center rounded-md border border-[#CBB896] px-2.5 text-xs text-[#4C3928] dark:border-[#4D3E2E] dark:text-[#D5C3AA]"
                         >
                           Отмена
                         </button>
@@ -529,7 +534,7 @@ export function ExportStudioSection({
                             onResetDefaults();
                             setConfirmReset(false);
                           }}
-                          className="inline-flex min-h-8 cursor-pointer items-center rounded-md bg-zinc-950 px-2.5 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-950"
+                          className="inline-flex min-h-8 cursor-pointer items-center rounded-md bg-[#2B1F14] px-2.5 text-xs font-medium text-[#FAF4E8] dark:bg-[#D4A759] dark:text-[#17120E]"
                         >
                           Подтвердить сброс
                         </button>
@@ -542,8 +547,8 @@ export function ExportStudioSection({
                       role="status"
                       className={`mt-2 text-xs ${
                         importFeedback.type === 'success'
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-red-600 dark:text-red-400'
+                          ? 'text-[#2E5E3E] dark:text-[#8FD3A4]'
+                          : 'text-[#8C2D19] dark:text-[#E58A76]'
                       }`}
                     >
                       {importFeedback.text}
