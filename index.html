@@ -24,6 +24,10 @@
     <div class="intro">
       <h1>Мои проекты</h1>
       <p>Электронная библиотека, конспекты и тренажёры.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:1.3rem">
+        <button type="button" class="install-button" id="check-pages">Проверить обновления</button>
+        <span id="pages-status" role="status" style="color:var(--muted);font-size:.875rem;flex:1 1 13rem"></span>
+      </div>
     </div>
 
     <ul class="projects">
@@ -77,6 +81,16 @@
           <a class="source" href="https://github.com/MixalooD/SSL" aria-label="Старославянский язык на GitHub">GitHub</a>
         </div>
       </li>
+      <li class="project">
+        <div>
+          <h2>Дополнительные дисциплины</h2>
+          <p>TFED · История образования, конспекты и подготовка к зачёту</p>
+        </div>
+        <div class="project-links">
+          <a href="https://mixalood.github.io/TFED/" aria-label="Открыть дополнительные дисциплины">Открыть</a>
+          <a class="source" href="https://github.com/MixalooD/TFED" aria-label="TFED на GitHub">GitHub</a>
+        </div>
+      </li>
     </ul>
   </main>
 
@@ -87,5 +101,92 @@
       <button class="install-button" type="submit" autofocus>Закрыть</button>
     </form>
   </dialog>
+<script>
+(() => {
+  const button = document.querySelector('#check-pages');
+  const status = document.querySelector('#pages-status');
+  const list = document.querySelector('.projects');
+  const key = 'mixalood-hub:pages:1';
+  const owner = 'MixalooD';
+  const domain = owner.toLowerCase() + '.github.io';
+  const curated = new Map(Array.from(list.children, row => [
+    row.querySelector('.source').pathname.split('/').pop().toLowerCase(), row
+  ]));
+  let shown = new Set(curated.keys());
+  status.textContent = 'Проектов с GitHub Pages — ' + shown.size;
+
+  function render(entries) {
+    const sites = new Map();
+    for (const {name, description} of entries) {
+      if (!/^[a-zA-Z0-9._-]+$/.test(name) || name === '.' || name === '..') continue;
+      const id = name.toLowerCase();
+      if (id === 'main') continue;
+      const row = (curated.get(id) || curated.values().next().value).cloneNode(true);
+      const title = row.querySelector('h2');
+      if (!curated.has(id)) {
+        title.textContent = name;
+        row.querySelector('p').textContent = description || 'Сайт на GitHub Pages';
+      }
+      title.style.overflowWrap = 'anywhere';
+      row.querySelector('p').style.overflowWrap = 'anywhere';
+      const link = row.querySelector('a');
+      link.href = 'https://' + domain + '/' + (id === domain ? '' : name + '/');
+      link.setAttribute('aria-label', 'Открыть проект «' + title.textContent + '»');
+      const source = row.querySelector('.source');
+      source.href = 'https://github.com/' + owner + '/' + name;
+      source.setAttribute('aria-label', name + ' на GitHub');
+      sites.set(id, row);
+    }
+    const order = [...new Set([...curated.keys(), ...sites.keys()])].filter(id => sites.has(id));
+    const added = order.filter(id => !shown.has(id)).length;
+    list.replaceChildren(...order.map(id => sites.get(id)));
+    shown = new Set(order);
+    return added;
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && Array.isArray(saved.sites)) {
+      render(saved.sites);
+      status.textContent = 'Проектов — ' + shown.size + '. Проверено ' + saved.date;
+    }
+  } catch {}
+
+  button.addEventListener('click', async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    status.textContent = 'Ищу сайты на GitHub Pages…';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const sites = [];
+      for (let page = 1; ; page++) {
+        const url = 'https://api.github.com/users/' + owner + '/repos?per_page=100&page=' + page;
+        const response = await fetch(url, {cache:'no-store', credentials:'omit', signal:controller.signal});
+        if (!response.ok) throw new Error(String(response.status));
+        const batch = await response.json();
+        if (!Array.isArray(batch)) throw new Error('format');
+        for (const repo of batch) {
+          if (repo.owner?.login?.toLowerCase() !== owner.toLowerCase() || repo.private) continue;
+          if (typeof repo.has_pages !== 'boolean') throw new Error('format');
+          if (repo.has_pages) sites.push({name:repo.name, description:repo.description});
+        }
+        if (batch.length < 100) break;
+      }
+      const added = render(sites);
+      const date = new Date().toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      status.textContent = 'Проектов — ' + shown.size + '. ' + (added ? 'Добавлено — ' + added + '.' : 'Новых сайтов нет.') + ' ' + date;
+      try { localStorage.setItem(key, JSON.stringify({sites, date})); }
+      catch { status.textContent += ' Список доступен до закрытия страницы.'; }
+    } catch (error) {
+      status.textContent = ['403','429'].includes(error.message)
+        ? 'GitHub ограничил запросы. Повторите проверку позже.'
+        : 'Не удалось связаться с GitHub. Список сохранён без изменений.';
+    } finally {
+      clearTimeout(timeout);
+      button.disabled = false;
+    }
+  });
+})();
+</script>
 </body>
 </html>
